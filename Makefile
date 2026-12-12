@@ -24,3 +24,11 @@ DATA = assets/original/tome assets/original/offsets assets/original/titles asset
 $(BUILD)/data.h: tools/embed.py $(DATA) game/rules.lua game/session.lua
 	@mkdir -p $(@D)
 	$(PYTHON) $< $@ $(DATA) game/rules.lua game/session.lua
+
+CORE = src/core.c src/dialogue.c
+DEPS = $(BUILD)/data.h src/core.h $(BUILD)/lua.a
+CHECK = tests/check.c
+$(BUILD)/test: $(CHECK) $(CORE) $(DEPS)
+	$(CC) $(FLAGS) -Wall -Wextra -DTESTS $(CORE) $(CHECK) $(BUILD)/lua.a -lm -o $@
+test: $(BUILD)/test
+	./$(BUILD)/test
