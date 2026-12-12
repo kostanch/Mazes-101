@@ -1,0 +1,6 @@
+build/
+.zig-cache/
+.DS_Store
+*.o
+__pycache__/
+assets/original/
