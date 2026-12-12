@@ -105,7 +105,7 @@ local function input(k)
     elseif page=="running" then
         if arrows[k] then move(k); S.wait=S.run.delay end
     elseif page=="title" or page=="travel" or page=="won" or page=="lost"
-        or page=="result" or page=="bye" then return
+        or page=="master" or page=="result" or page=="bye" then return
     elseif page=="summary" then
         if k=="space" then prepare() end
     elseif page=="hall" then
@@ -173,6 +173,8 @@ function update(dt,k)
     if page=="title" and S.age>=3000 then begin()
     elseif page=="travel" and S.age>=950 then prepare()
     elseif page=="result" and S.age>=2400 then next_player()
+    elseif page=="won" and S.n==101 and S.age>=1300 then switch("master")
+    elseif page=="master" and S.age>=4800 then end_run()
     elseif (page=="won" or page=="lost") and S.age>=(page=="won" and 1350 or 900) then end_run()
     elseif page=="running" then
         S.run.elapsed=S.run.elapsed+dt

@@ -23,7 +23,7 @@ static const char *glyph(int c) {
         case 178:return "▓";case 220:return "▄";case 25:return "↓";
         case 201:return "╔";case 187:return "╗";case 200:return "╚";
         case 188:return "╝";case 205:return "═";case 186:return "║";
-        case 254:return "■";case 250:return "·";case 15:return "☼";
+        case 254:return "■";case 249:return "·";case 179:return "│";case 196:return "─";case 15:return "☼";
         default:return " ";
     }
 }

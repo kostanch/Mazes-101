@@ -35,6 +35,25 @@ void dialogue(lua_State *L,const char *page,int age) {
     int n=num(L,1,"n"),player=num(L,1,"player"),count=num(L,1,"count");
     int level=num(L,1,"level"),mode=num(L,1,"mode");
     const char *answer=str(L,1,"answer");
+    if(PAGE("master")) {
+        const int x[]={19,59,39,39,19,59},y[]={8,8,5,17,14,14};
+        for(int i=0;i<6;i++) {
+            int u=x[i],v=y[i];
+            if(age<1700) {
+                u=39+(u-39)*((age%850)/85)/9;
+                v=11+(v-11)*((age%850)/85)/9;
+            }
+            put(u,v,'*'); put(u-1,v,196); put(u+1,v,196);
+            put(u,v-1,179); put(u,v+1,179);
+        }
+        if(age>=1700) {
+            line(9,"Few have unlocked the secrets");
+            line(10,"of the One-Hundred and First");
+            line(11,"Maze.  Now you are among them.");
+            line(13,"Hail Maze Master!");
+        }
+        return;
+    }
     if(PAGE("travel")) {
         line(11,"Hold tight!  You are being transported to Maze %d.",n);
         return;
@@ -76,6 +95,7 @@ void dialogue(lua_State *L,const char *page,int age) {
         int score=num(L,-1,"score"),t=num(L,-1,"seconds");
         lua_getfield(L,-1,"won");int won=lua_toboolean(L,-1);
         if(PAGE("result")) {
+            for(int x=1;x<40;x++) put(x,23,32);
             frame(0,22,40,24);
             char s[44];
             if(mode==1) snprintf(s,sizeof s,"Player %d scores %d points.",player,score);

@@ -112,8 +112,8 @@ static void maze(int age,const char *page) {
     if(!strcmp(page,"ready")) cells[1]=(Cell){25,240};
     else if(!strcmp(page,"won")) cells[1998]=(Cell){15,138};
     else if(!strcmp(page,"lost")) {
-        if(age<620) cells[pos]=(Cell){age<210?178:age<420?254:250,24};
-    } else cells[pos].attr=42;
+        if(age<620) cells[pos]=(Cell){age<210?178:age<420?254:249,24};
+    } else if(!strcmp(page,"running")) cells[pos].attr=42;
     lua_pop(vm,2);
 }
 static void compose(void) {
@@ -135,7 +135,10 @@ static void compose(void) {
         }
     } else if(!strcmp(name,"ready") || !strcmp(name,"running") ||
               !strcmp(name,"lost") || !strcmp(name,"won")) maze(age,name);
-    else dialogue(vm,name,age);
+    else {
+        if(!strcmp(name,"result")) maze(age,"result");
+        dialogue(vm,name,age);
+    }
     lua_settop(vm,0);
 }
 static unsigned blink;

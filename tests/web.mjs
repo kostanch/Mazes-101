@@ -37,6 +37,12 @@ for(const [i,route] of routes.entries()) {
   assert.equal(api.marker(),1999,"maze "+(i+1));
   assert.equal(api.screen(),0);
   api.update(1500,0);
+  if(i===100) {
+    api.update(2000,0);
+    assert.equal(api.screen(),0);
+    read();
+    api.update(3000,0);
+  }
   assert.equal(api.screen(),1);
 }
 console.log("WebAssembly offline page OK, completed all 101 mazes via the input API");
