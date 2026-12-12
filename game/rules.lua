@@ -103,7 +103,8 @@ function M.score(g)
     else
         for i=1,2000 do if g.map[i]==seen then base=base+1 end end
     end
-    local factor=base<51 and level or (level/2)^3
+    -- BASIC computes INT(3 ^ (level * .5)) before multiplying.
+    local factor=base<51 and level or (3^(level/2))//1
     return (base*g.speed*factor)//1
 end
 return M

@@ -93,3 +93,35 @@ local archive=save_scores()
 load_scores(archive);assert(S.hall[1][1].name=="ABC")
 send("space");assert(S.player==2 and S.run.speed==9)
 print("Multiplayer, menus and record storage OK")
+
+-- Points at the survival threshold and maximum time. No score for an
+-- unfinished timed run. Check the player's turn after the second run.
+local scoregame=M.start(11,2)
+for i=1,50 do scoregame.map[i]=7 end
+scoregame.status="lost"
+assert(M.score(scoregame)==200)
+scoregame.map[51]=7
+assert(M.score(scoregame)==306)
+scoregame.status="won";scoregame.elapsed=401000
+assert(M.score(scoregame)==6000)
+send("esc"); send("2"); send("n"); send("n"); send("y"); send("2"); send("n"); send("y")
+send("1"); send("enter"); update(1000,"")
+assert(S.mode==2 and S.screen=="ready" and S.count==2)
+for i=1,2 do
+    send("down"); S.run.map[S.run.pos+80]=128
+    update(S.run.delay,"")
+    assert(S.screen=="lost")
+    update(1000,""); assert(S.screen=="result" and not S.results[i].won)
+    update(2500,"")
+end
+assert(S.screen=="summary")
+send("space");assert(S.screen=="ready" and S.player==1)
+print("Points threshold, timer and round summary OK")
+
+scoregame.elapsed=0
+scoregame.speed=1
+for i,factor in ipairs({1,3,5,9,15,27,46,81,140,243,3787}) do
+    scoregame.n=1+(i-1)*10
+    assert(M.score(scoregame)==factor*2000)
+end
+print("Level factors OK")
