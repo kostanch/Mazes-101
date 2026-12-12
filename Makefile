@@ -53,3 +53,11 @@ $(BUILD)/test.exe: $(CHECK) $(CORE) $(DEPS)
 terminal: $(BUILD)/terminal
 $(BUILD)/terminal: src/terminal.c $(CORE) $(DEPS)
 	$(CC) $(FLAGS) -Wall -Wextra $(CORE) $< $(BUILD)/lua.a -lm -o $@
+
+web:
+	$(MAKE) BUILD=build/web CC="$(WEBCC)" CONFIG=web/config.h AR="$(ZIG) ar" build/web/Mazes.html
+EXPORTS = init update frame synth pcm stage screen marker storage needs_save direction
+$(BUILD)/game.wasm: web/api.c $(GRAPHICS) $(DEPS) web/config.h
+	$(CC) $(FLAGS) -s -mexec-model=reactor $(foreach fn,$(EXPORTS),-Wl,--export=$(fn)) $(GRAPHICS) $< $(BUILD)/lua.a -o $@
+$(BUILD)/Mazes.html: $(BUILD)/game.wasm web/index.html tools/pack.py vendor/lua/lua.h
+	$(PYTHON) tools/pack.py $@ $< web/index.html vendor/lua/lua.h

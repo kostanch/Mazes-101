@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>One Hundred and One Monochrome Mazes</title>
+<!-- LUA_LICENSE -->
+<!-- Original game and data (C) John Vaughn, IBM Corp. 1983.
+     MDA9.F14 from VileR's VGA text mode font archive. -->
+<style>
+body{margin:0;background:#000;color:#78fa89;display:grid;place-items:center;height:100vh;height:100dvh;overflow:hidden}
+canvas{display:block;width:min(98vw,134vh,1440px);width:min(98vw,134dvh,1440px);height:auto;aspect-ratio:48/35;image-rendering:pixelated;touch-action:none;user-select:none}
+input{position:fixed;left:1px;bottom:1px;width:1px;height:1px;opacity:0;font-size:16px}
+output{position:fixed;bottom:0}
+</style>
+<canvas width="720" height="350" aria-label="One Hundred and One Monochrome Mazes. Press Space to start."></canvas>
+<input type="text" aria-label="Game keyboard" autocomplete="off" autocapitalize="off" spellcheck="false">
+<output></output>
+<script>
+'use strict';
+const binary = 'WASM_DATA';
+async function loadGame() {
+  const bytes = Uint8Array.from(atob(binary), c => c.charCodeAt(0));
+  let memory;
+  const noFile = () => 8; // WASI EBADF, no file system required
+  const wasi = {
+    fd_close:noFile, fd_fdstat_get:noFile, fd_fdstat_set_flags:noFile,
+    fd_prestat_get:noFile, fd_prestat_dir_name:noFile, fd_read:noFile,
+    fd_renumber:noFile, fd_seek:noFile, fd_write:noFile, path_open:noFile,
+    clock_time_get(id,precision,ptr) {
+      new DataView(memory.buffer).setBigUint64(ptr, BigInt(Date.now())*1000000n, true);
+      return 0;
+    },
+    proc_exit(code) { throw new Error('WASI exit ' + code); }
+  };
+  const {instance} = await WebAssembly.instantiate(bytes, {wasi_snapshot_preview1:wasi});
+  const api = instance.exports;
+  memory = api.memory;
+  api._initialize();
+  try {
+    const saved=localStorage.getItem('mazes-101-v1');
+    if(saved) new Uint8Array(memory.buffer,api.storage(),1024).set(new TextEncoder().encode(saved).slice(0,1023));
+  } catch {} // Local storage may be disabled for file URLs.
+  if(!api.init()) throw new Error('Lua initialization failed');
+  return api;
+}
+
+function play(api) {
+  const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d',{alpha:false});
+  const field=document.querySelector('input');
+  let audio,source,last=performance.now(),fraction=0;
+  function enableSound() {
+    if (!window.AudioContext) return;
+    try {
+      audio ||= new AudioContext();
+      if(audio.state==='suspended') audio.resume();
+    } catch { audio=null; }
+  }
+  function step(ms,key) {
+    const effect=api.update(ms,key);
+    if(api.needs_save()) {
+      const bytes=new Uint8Array(api.memory.buffer,api.storage(),1024);
+      try { localStorage.setItem('mazes-101-v1',new TextDecoder().decode(bytes.subarray(0,bytes.indexOf(0)))); }
+      catch {}
+    }
+    if(!audio || !effect) return;
+    if(source) source.stop();
+    const length=api.synth(effect);
+    const data=new Int16Array(api.memory.buffer,api.pcm(),length);
+    const buffer=audio.createBuffer(1,length,22050),samples=buffer.getChannelData(0);
+    for(let i=0;i<length;i++) samples[i]=data[i]/32768;
+    source=audio.createBufferSource();
+    source.buffer=buffer;
+    source.connect(audio.destination);
+    source.start();
+  }
+  const keys={Space:32,Enter:13,NumpadEnter:13,Escape:27,Backspace:8,
+              ArrowUp:128,ArrowDown:129,ArrowLeft:130,ArrowRight:131};
+  window.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.altKey||e.metaKey) return;
+    let code=keys[e.code];
+    if(/^Key[A-Z]$|^Digit[0-9]$|^Numpad[0-9]$/.test(e.code))
+      code=e.code.slice(-1).toLowerCase().charCodeAt(0);
+    if(api.screen() && e.code.startsWith("Numpad"))
+      code=({Numpad8:128,Numpad2:129,Numpad4:130,Numpad6:131})[e.code]||code;
+    if(!code) return;
+    e.preventDefault();
+    if(e.repeat) return;
+    enableSound(); step(0,code);
+  });
+  field.oninput=()=>{
+    for(const c of field.value.toLowerCase()) if(/[a-z0-9 ]/.test(c)) step(0,c.charCodeAt(0));
+    field.value='';
+  };
+  canvas.oncontextmenu=e=>{e.preventDefault();step(0,27);};
+  let start;
+  canvas.onpointerdown=e=>{
+    if(!e.isPrimary || e.button!==0) return;
+    start=[e.clientX,e.clientY];
+    canvas.setPointerCapture(e.pointerId);
+  };
+  canvas.onpointercancel=()=>{start=null;};
+  canvas.onpointerup=e=>{
+    if(!start||!e.isPrimary) return;
+    enableSound();
+    const d=api.direction(e.clientX-start[0],e.clientY-start[1]);
+    start=null;
+    if(d) step(0,d);
+    else if(api.screen()===1) step(0,129);
+    else if(!api.screen()) {
+      step(0,32);
+      if(e.pointerType==='touch') field.focus({preventScroll:true});
+    }
+  };
+  function paint(now) {
+    fraction+=Math.max(0,Math.min(500,now-last));last=now;
+    const dt=Math.floor(fraction);fraction-=dt;
+    step(dt,0);
+    if(api.screen() && document.activeElement===field) field.blur();
+    const ptr=api.frame();
+    ctx.putImageData(new ImageData(new Uint8ClampedArray(api.memory.buffer,ptr,720*350*4),720,350),0,0);
+    requestAnimationFrame(paint);
+  }
+  requestAnimationFrame(paint);
+}
+loadGame().then(play).catch(error=>{document.querySelector("output").textContent=String(error);});
+</script>
+</html>
