@@ -32,3 +32,24 @@ $(BUILD)/test: $(CHECK) $(CORE) $(DEPS)
 	$(CC) $(FLAGS) -Wall -Wextra -DTESTS $(CORE) $(CHECK) $(BUILD)/lua.a -lm -o $@
 test: $(BUILD)/test
 	./$(BUILD)/test
+
+GRAPHICS = $(CORE) src/audio.c
+DESKTOP = $(GRAPHICS) src/desktop.c
+SDL_CFLAGS ?= $(shell $(SDL_CONFIG) --cflags)
+SDL_LIBS ?= $(shell $(SDL_CONFIG) --libs)
+$(BUILD)/mazes: $(DESKTOP) $(DEPS)
+	$(CC) $(FLAGS) -Wall -Wextra $(SDL_CFLAGS) $(DESKTOP) $(BUILD)/lua.a $(SDL_LIBS) -lm -o $@
+run: $(BUILD)/mazes
+	./$(BUILD)/mazes
+
+windows:
+	$(MAKE) BUILD=build/win CC="$(WINCC)" AR="$(ZIG) ar" build/win/mazes.exe build/win/test.exe
+$(BUILD)/mazes.exe: $(DESKTOP) $(DEPS)
+	$(CC) $(FLAGS) -I"$(SDL_WIN)/include/SDL2" $(DESKTOP) $(BUILD)/lua.a "$(SDL_WIN)/lib/libSDL2.dll.a" -s -o $@
+	cp "$(SDL_WIN)/bin/SDL2.dll" $(@D)/
+$(BUILD)/test.exe: $(CHECK) $(CORE) $(DEPS)
+	$(CC) $(FLAGS) $(CORE) $(CHECK) $(BUILD)/lua.a -s -o $@
+
+terminal: $(BUILD)/terminal
+$(BUILD)/terminal: src/terminal.c $(CORE) $(DEPS)
+	$(CC) $(FLAGS) -Wall -Wextra $(CORE) $< $(BUILD)/lua.a -lm -o $@

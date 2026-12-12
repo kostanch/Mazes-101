@@ -149,6 +149,7 @@ void draw(void) {
         int reverse=(attr&112)==112;
         uint32_t fg=(attr&8)?0xff64ff83:0xff19ae48, bg=0xff000000;
         if(attr==64) fg=0xff64ff83;
+        if(attr==42) { fg=0xff94ffae; bg=0xff4ce970; }
         if(reverse) {bg=0xff38e962;fg=0xff000000;}
         if((attr&128) && blink) fg=bg;
         if(!(attr&127)) fg=bg;
