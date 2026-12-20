@@ -3,7 +3,10 @@ SHELL := cmd.exe
 .SHELLFLAGS := /d /c
 .DEFAULT_GOAL := windows
 .DELETE_ON_ERROR:
-WIN_GCC := mingw64/w64devkit/bin/gcc.exe
+WIN_BIN := mingw64/w64devkit/bin
+WIN_GCC := $(WIN_BIN)/gcc.exe
+# Let GCC and collect2 find the bundled assembler and linker, even in plain CMD.
+WIN_COMPILE = set "PATH=%CD%\mingw64\w64devkit\bin;%PATH%" && $(subst /,\,$(WIN_GCC)) -B$(WIN_BIN)/
 WIN_SDL := vendor/SDL2-win64
 WIN_BUILD := build/cmd
 WIN_FLAGS := -std=c99 -O2 -Isrc -Ivendor/lua -I$(WIN_BUILD) -I$(WIN_SDL)/SDL2
@@ -30,19 +33,19 @@ $(WIN_GCC):
 
 $(WIN_BUILD)/embed.exe: tools/embed.c | $(WIN_GCC)
 	@if not exist build\cmd mkdir build\cmd
-	$(subst /,\,$(WIN_GCC)) -std=c99 -O2 tools/embed.c -o $@
+	$(WIN_COMPILE) -std=c99 -O2 tools/embed.c -o $@
 
 $(WIN_BUILD)/data.h: $(WIN_DATA) $(WIN_BUILD)/embed.exe
 	build\cmd\embed.exe $(WIN_DATA) > $@
 
 program.exe: $(WIN_CORE) src/audio.c src/desktop.c $(WIN_DEPS) $(WIN_SDL)/libSDL2.dll.a $(wildcard $(WIN_SDL)/SDL2/*.h) | $(WIN_GCC)
-	$(subst /,\,$(WIN_GCC)) $(WIN_FLAGS) $(WIN_CORE) src/audio.c src/desktop.c $(WIN_SDL)/libSDL2.dll.a -lm -o $@
+	$(WIN_COMPILE) $(WIN_FLAGS) $(WIN_CORE) src/audio.c src/desktop.c $(WIN_SDL)/libSDL2.dll.a -lm -o $@
 
 SDL2.dll: $(WIN_SDL)/SDL2.dll
 	copy /Y vendor\SDL2-win64\SDL2.dll SDL2.dll
 
 maze-tests.exe: $(WIN_CORE) tests/check.c $(WIN_DEPS) | $(WIN_GCC)
-	$(subst /,\,$(WIN_GCC)) $(WIN_FLAGS) -DTESTS $(WIN_CORE) tests/check.c -lm -o $@
+	$(WIN_COMPILE) $(WIN_FLAGS) -DTESTS $(WIN_CORE) tests/check.c -lm -o $@
 
 test: maze-tests.exe
 	.\maze-tests.exe
