@@ -1,7 +1,7 @@
 # Native Windows CMD. All paths are relative to the repository root.
 SHELL := cmd.exe
 .SHELLFLAGS := /d /c
-.DEFAULT_GOAL := windows
+.DEFAULT_GOAL := all
 .DELETE_ON_ERROR:
 WIN_BIN := mingw64/w64devkit/bin
 WIN_GCC := $(WIN_BIN)/gcc.exe
@@ -15,9 +15,8 @@ WIN_DATA := assets/original/tome assets/original/offsets assets/original/titles 
 WIN_DEPS := src/core.h $(wildcard vendor/lua/*.h) $(WIN_BUILD)/data.h tools/windows.mk
 
 .PHONY: windows run all test clean
-all: windows
-windows: program.exe SDL2.dll
-run: windows
+all: program.exe SDL2.dll
+windows run: all
 	.\program.exe
 
 WIN_URL := https://github.com/skeeto/w64devkit/releases/download/v1.23.0/w64devkit-1.23.0.zip
