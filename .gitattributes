@@ -1,0 +1,6 @@
+assets/original/* binary
+*.F14 binary
+*.dll binary
+*.exe binary
+*.a binary
+*.lua text eol=lf

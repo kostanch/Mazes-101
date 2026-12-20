@@ -1,3 +1,6 @@
+ifeq ($(OS),Windows_NT)
+include tools/windows.mk
+else
 BUILD ?= build
 CC ?= cc
 ZIG ?= zig
@@ -61,3 +64,7 @@ $(BUILD)/game.wasm: web/api.c $(GRAPHICS) $(DEPS) web/config.h
 	$(CC) $(FLAGS) -s -mexec-model=reactor $(foreach fn,$(EXPORTS),-Wl,--export=$(fn)) $(GRAPHICS) $< $(BUILD)/lua.a -o $@
 $(BUILD)/Mazes.html: $(BUILD)/game.wasm web/index.html tools/pack.py vendor/lua/lua.h
 	$(PYTHON) tools/pack.py $@ $< web/index.html vendor/lua/lua.h
+
+.PHONY: unix macos
+unix macos: all
+endif

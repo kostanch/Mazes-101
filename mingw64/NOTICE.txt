@@ -1,0 +1,10 @@
+bin/mingw32-make.exe is the unmodified GNU Make 4.4.1 binary (make.exe)
+from w64devkit 1.23.0 x64 renamed for use from CMD.
+https://github.com/skeeto/w64devkit/releases/tag/v1.23.0
+License: GNU GPL v3 or later, see COPYING.
+Corresponding source including build scripts: make-4.4.1.tar.gz
+https://ftp.gnu.org/gnu/make/make-4.4.1.tar.gz
+Build in the release Dockerfile, GNU Make section:
+https://github.com/skeeto/w64devkit/blob/v1.23.0/Dockerfile#L370-L377
+./configure --host=x86_64-w64-mingw32 --disable-nls CFLAGS="-Os" LDFLAGS="-s"
+make
