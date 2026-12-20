@@ -30,19 +30,19 @@ $(WIN_GCC):
 
 $(WIN_BUILD)/embed.exe: tools/embed.c | $(WIN_GCC)
 	@if not exist build\cmd mkdir build\cmd
-	$(WIN_GCC) -std=c99 -O2 tools/embed.c -o $@
+	$(subst /,\,$(WIN_GCC)) -std=c99 -O2 tools/embed.c -o $@
 
 $(WIN_BUILD)/data.h: $(WIN_DATA) $(WIN_BUILD)/embed.exe
 	build\cmd\embed.exe $(WIN_DATA) > $@
 
 program.exe: $(WIN_CORE) src/audio.c src/desktop.c $(WIN_DEPS) $(WIN_SDL)/libSDL2.dll.a $(wildcard $(WIN_SDL)/SDL2/*.h) | $(WIN_GCC)
-	$(WIN_GCC) $(WIN_FLAGS) $(WIN_CORE) src/audio.c src/desktop.c $(WIN_SDL)/libSDL2.dll.a -lm -o $@
+	$(subst /,\,$(WIN_GCC)) $(WIN_FLAGS) $(WIN_CORE) src/audio.c src/desktop.c $(WIN_SDL)/libSDL2.dll.a -lm -o $@
 
 SDL2.dll: $(WIN_SDL)/SDL2.dll
 	copy /Y vendor\SDL2-win64\SDL2.dll SDL2.dll
 
 maze-tests.exe: $(WIN_CORE) tests/check.c $(WIN_DEPS) | $(WIN_GCC)
-	$(WIN_GCC) $(WIN_FLAGS) -DTESTS $(WIN_CORE) tests/check.c -lm -o $@
+	$(subst /,\,$(WIN_GCC)) $(WIN_FLAGS) -DTESTS $(WIN_CORE) tests/check.c -lm -o $@
 
 test: maze-tests.exe
 	.\maze-tests.exe
